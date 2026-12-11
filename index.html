@@ -55,3 +55,457 @@
     }
     .product {
       display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .product-icon { font-size: 2.4rem; line-height: 1; }
+    .product h3 { margin: 4px 0 0; font-size: 1.05rem; }
+    .product p { margin: 0; color: var(--muted); font-size: 0.95rem; flex-grow: 1; }
+    .price { font-weight: 700; font-size: 1.1rem; margin-top: 8px !important; color: var(--text) !important; }
+    .product .btn { margin-top: 8px; width: 100%; }
+
+    /* Cart */
+    .cart {
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .empty, .note { color: var(--muted); }
+    .cart-items {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .cart-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .item-name { font-weight: 600; }
+    .item-meta { color: var(--muted); font-size: 0.9rem; }
+    .qty {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .qty span { min-width: 28px; text-align: center; font-weight: 600; }
+
+    .totals { margin: 16px 0 0; }
+    .totals div {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+    .totals dt, .totals dd { margin: 0; }
+    .totals .grand {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .note { font-size: 0.9rem; margin: 10px 0 0; }
+    .status {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #eef6ee;
+      color: #1e5b2e;
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      font: inherit;
+      font-weight: 600;
+      color: #ffffff;
+      background: var(--accent);
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { opacity: 0.9; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-outline { background: transparent; color: var(--accent); }
+    .btn-small { min-height: 36px; min-width: 36px; padding: 0 10px; }
+    .btn-danger { background: transparent; border-color: var(--border); color: var(--danger); }
+    .full { width: 100%; margin-top: 16px; }
+    button:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Checkout preview dialog */
+    dialog {
+      width: 92%;
+      max-width: 460px;
+      padding: 24px;
+      border: none;
+      border-radius: 14px;
+      color: var(--text);
+    }
+    dialog::backdrop { background: rgba(29, 36, 51, 0.5); }
+    dialog h2 { margin-bottom: 10px; }
+    .demo-badge {
+      margin: 0;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      background: #fff7e0;
+      border: 1px solid var(--focus);
+      border-radius: 8px;
+    }
+    #dialog-items {
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+    }
+    #dialog-items li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .dialog-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <h1>Mini Shop</h1>
+      <p>Practice project. No real products and no payments.</p>
+    </div>
+  </header>
+
+  <main class="container layout">
+
+    <section aria-labelledby="products-heading">
+      <h2 id="products-heading">Products</h2>
+      <div id="product-grid" class="product-grid"></div>
+    </section>
+
+    <aside class="cart" aria-labelledby="cart-heading">
+      <h2 id="cart-heading">Your cart (<span id="cart-count">0</span>)</h2>
+
+      <p id="cart-empty" class="empty">Your cart is empty. Add a product to get started.</p>
+      <ul id="cart-items" class="cart-items"></ul>
+
+      <dl id="totals" class="totals" hidden>
+        <div><dt>Subtotal</dt><dd id="subtotal"></dd></div>
+        <div><dt>Delivery</dt><dd id="delivery"></dd></div>
+        <div class="grand"><dt>Total</dt><dd id="total"></dd></div>
+      </dl>
+      <p id="delivery-note" class="note"></p>
+
+      <button id="checkout-btn" class="btn full" type="button" disabled>Checkout preview</button>
+      <p id="status" class="status" hidden></p>
+    </aside>
+
+  </main>
+
+  <dialog id="checkout-dialog" aria-labelledby="dialog-title">
+    <h2 id="dialog-title">Checkout preview</h2>
+    <p class="demo-badge">Demo only. No payment is taken and no details are sent anywhere.</p>
+
+    <ul id="dialog-items"></ul>
+
+    <dl class="totals">
+      <div><dt>Subtotal</dt><dd id="d-subtotal"></dd></div>
+      <div><dt>Delivery</dt><dd id="d-delivery"></dd></div>
+      <div class="grand"><dt>Total</dt><dd id="d-total"></dd></div>
+    </dl>
+
+    <div class="dialog-actions">
+      <button id="dialog-close" class="btn btn-outline" type="button">Close</button>
+      <button id="confirm-btn" class="btn" type="button">Confirm demo order</button>
+    </div>
+  </dialog>
+
+  <script>
+    // Products are data, not hand-written HTML. Prices are numbers in dollars.
+    const PRODUCTS = [
+      { id: 'p1', name: 'Wireless Mouse', price: 19.99, icon: '🖱️', description: 'Compact, quiet clicks.' },
+      { id: 'p2', name: 'Mechanical Keyboard', price: 49.5, icon: '⌨️', description: 'Tactile switches for long typing.' },
+      { id: 'p3', name: 'USB-C Hub', price: 34.0, icon: '🔌', description: 'Four ports for a laptop.' },
+      { id: 'p4', name: 'Laptop Stand', price: 27.25, icon: '💻', description: 'Aluminium stand with airflow.' },
+      { id: 'p5', name: 'Headphones', price: 89.0, icon: '🎧', description: 'Over-ear with a soft headband.' },
+      { id: 'p6', name: 'Notebook Set', price: 8.75, icon: '📓', description: 'Three lined notebooks.' }
+    ];
+
+    // Delivery rules, stored in cents to avoid rounding errors
+    const SHIPPING = { flatFeeCents: 499, freeAboveCents: 5000 };
+    const MAX_QTY = 10;
+    const CART_KEY = 'mini-shop-cart';
+
+    const cartItemsEl = document.getElementById('cart-items');
+    const cartCountEl = document.getElementById('cart-count');
+    const emptyEl = document.getElementById('cart-empty');
+    const totalsEl = document.getElementById('totals');
+    const subtotalEl = document.getElementById('subtotal');
+    const deliveryEl = document.getElementById('delivery');
+    const totalEl = document.getElementById('total');
+    const deliveryNoteEl = document.getElementById('delivery-note');
+    const checkoutBtn = document.getElementById('checkout-btn');
+    const statusEl = document.getElementById('status');
+    const productGrid = document.getElementById('product-grid');
+
+    const dialog = document.getElementById('checkout-dialog');
+    const dialogItemsEl = document.getElementById('dialog-items');
+    const dSubtotal = document.getElementById('d-subtotal');
+    const dDelivery = document.getElementById('d-delivery');
+    const dTotal = document.getElementById('d-total');
+
+    // Cart is stored as { productId: quantity }
+    let cart = loadCart();
+
+    // Find products by id, never by array position
+    function findProduct(id) {
+      return PRODUCTS.find(function (p) { return p.id === id; });
+    }
+
+    function toCents(dollars) {
+      return Math.round(dollars * 100);
+    }
+
+    function formatMoney(cents) {
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
+    }
+
+    function loadCart() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CART_KEY)) || {};
+        const clean = {};
+        Object.keys(saved).forEach(function (id) {
+          const qty = Math.floor(Number(saved[id]));
+          if (findProduct(id) && qty > 0) {
+            clean[id] = Math.min(qty, MAX_QTY);
+          }
+        });
+        return clean;
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function saveCart() {
+      try {
+        localStorage.setItem(CART_KEY, JSON.stringify(cart));
+      } catch (error) {
+        showStatus('Your cart could not be saved on this device.');
+      }
+    }
+
+    function getLines() {
+      return Object.keys(cart).map(function (id) {
+        return { product: findProduct(id), qty: cart[id] };
+      });
+    }
+
+    // All totals are calculated here, in one place
+    function calcTotals() {
+      const lines = getLines();
+      const count = lines.reduce(function (sum, l) { return sum + l.qty; }, 0);
+      const subtotalCents = lines.reduce(function (sum, l) {
+        return sum + toCents(l.product.price) * l.qty;
+      }, 0);
+      let deliveryCents = 0;
+      if (subtotalCents > 0 && subtotalCents < SHIPPING.freeAboveCents) {
+        deliveryCents = SHIPPING.flatFeeCents;
+      }
+      return {
+        count: count,
+        subtotalCents: subtotalCents,
+        deliveryCents: deliveryCents,
+        totalCents: subtotalCents + deliveryCents
+      };
+    }
+
+    function deliveryMessage(subtotalCents) {
+      if (subtotalCents === 0) return 'Add items to see delivery costs.';
+      if (subtotalCents >= SHIPPING.freeAboveCents) return 'You get free delivery.';
+      const remaining = SHIPPING.freeAboveCents - subtotalCents;
+      return 'Add ' + formatMoney(remaining) + ' more for free delivery. Otherwise delivery is ' + formatMoney(SHIPPING.flatFeeCents) + '.';
+    }
+
+    function showStatus(message) {
+      statusEl.textContent = message;
+      statusEl.hidden = !message;
+    }
+
+    function makeButton(label, ariaLabel, className, onClick) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.setAttribute('aria-label', ariaLabel);
+      button.className = className;
+      button.addEventListener('click', onClick);
+      return button;
+    }
+
+    function setQty(id, qty) {
+      if (qty <= 0) {
+        delete cart[id];
+      } else {
+        cart[id] = Math.min(qty, MAX_QTY);
+      }
+      saveCart();
+      renderCart();
+    }
+
+    function addToCart(id) {
+      const current = cart[id] || 0;
+      if (current >= MAX_QTY) {
+        showStatus('You can add up to ' + MAX_QTY + ' of each item.');
+        return;
+      }
+      cart[id] = current + 1;
+      saveCart();
+      renderCart();
+      showStatus('Added ' + findProduct(id).name + ' to your cart.');
+    }
+
+    // Build the product cards from the array
+    function renderProducts() {
+      productGrid.replaceChildren();
+      PRODUCTS.forEach(function (product) {
+        const card = document.createElement('div');
+        card.className = 'product';
+
+        const icon = document.createElement('div');
+        icon.className = 'product-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = product.icon;
+
+        const name = document.createElement('h3');
+        name.textContent = product.name;
+
+        const desc = document.createElement('p');
+        desc.textContent = product.description;
+
+        const price = document.createElement('div');
+        price.className = 'price';
+        price.textContent = formatMoney(toCents(product.price));
+
+        const addBtn = makeButton('Add to cart', 'Add ' + product.name + ' to cart', 'btn', function () {
+          addToCart(product.id);
+        });
+
+        card.append(icon, name, desc, price, addBtn);
+        productGrid.appendChild(card);
+      });
+    }
+
+    // Rebuild the cart from the cart state every time it changes
+    function renderCart() {
+      const lines = getLines();
+      const t = calcTotals();
+
+      cartItemsEl.replaceChildren();
+      lines.forEach(function (line) {
+        const product = line.product;
+        const unit = toCents(product.price);
+
+        const li = document.createElement('li');
+        li.className = 'cart-item';
+
+        const name = document.createElement('div');
+        name.className = 'item-name';
+        name.textContent = product.name;
+
+        const meta = document.createElement('div');
+        meta.className = 'item-meta';
+        meta.textContent = formatMoney(unit) + ' each · ' + formatMoney(unit * line.qty) + ' total';
+
+        const controls = document.createElement('div');
+        controls.className = 'qty';
+
+        const minus = makeButton('−', 'Decrease quantity of ' + product.name, 'btn btn-small btn-outline', function () {
+          setQty(product.id, line.qty - 1);
+        });
+
+        const count = document.createElement('span');
+        count.textContent = line.qty;
+
+        const plus = makeButton('+', 'Increase quantity of ' + product.name, 'btn btn-small btn-outline', function () {
+          setQty(product.id, line.qty + 1);
+        });
+        plus.disabled = line.qty >= MAX_QTY;
+
+        const remove = makeButton('Remove', 'Remove ' + product.name + ' from cart', 'btn btn-small btn-danger', function () {
+          setQty(product.id, 0);
+        });
+
+        controls.append(minus, count, plus, remove);
+        li.append(name, meta, controls);
+        cartItemsEl.appendChild(li);
+      });
+
+      cartCountEl.textContent = t.count;
+      emptyEl.hidden = lines.length > 0;
+      totalsEl.hidden = lines.length === 0;
+      subtotalEl.textContent = formatMoney(t.subtotalCents);
+      deliveryEl.textContent = t.deliveryCents === 0 ? 'Free' : formatMoney(t.deliveryCents);
+      totalEl.textContent = formatMoney(t.totalCents);
+      deliveryNoteEl.textContent = deliveryMessage(t.subtotalCents);
+      checkoutBtn.disabled = lines.length === 0;
+    }
+
+    // Checkout preview: shows the order, takes no payment
+    checkoutBtn.addEventListener('click', function () {
+      const t = calcTotals();
+      dialogItemsEl.replaceChildren();
+
+      getLines().forEach(function (line) {
+        const li = document.createElement('li');
+        const label = document.createElement('span');
+        label.textContent = line.product.name + ' × ' + line.qty;
+        const amount = document.createElement('span');
+        amount.textContent = formatMoney(toCents(line.product.price) * line.qty);
+        li.append(label, amount);
+        dialogItemsEl.appendChild(li);
+      });
+
+      dSubtotal.textContent = formatMoney(t.subtotalCents);
+      dDelivery.textContent = t.deliveryCents === 0 ? 'Free' : formatMoney(t.deliveryCents);
+      dTotal.textContent = formatMoney(t.totalCents);
+      dialog.showModal();
+    });
+
+    document.getElementById('dialog-close').addEventListener('click', function () {
+      dialog.close();
+    });
+
+    document.getElementById('confirm-btn').addEventListener('click', function () {
+      cart = {};
+      saveCart();
+      renderCart();
+      dialog.close();
+      showStatus('Demo order complete. No payment was taken, and your cart has been cleared.');
+    });
+
+    renderProducts();
+    renderCart();
+  </script>
+
+</body>
+</html>
